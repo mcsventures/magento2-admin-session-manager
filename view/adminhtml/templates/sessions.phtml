@@ -1,0 +1,170 @@
+<?php
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Mconnect\AdminSessionManager\ViewModel\Sessions $viewModel */
+$viewModel = $block->getData('view_model');
+?>
+<?php if (!$viewModel->isEnabled()): ?>
+    <div class="message message-warning">
+        <div><?= $escaper->escapeHtml(__('Admin Session Manager is disabled. Enable it in Stores > Configuration > M-Connect Media > Admin Session Manager.')) ?></div>
+    </div>
+    <?php return; ?>
+<?php endif; ?>
+<?php
+$state = $viewModel->getState();
+$username = $viewModel->getUsernameFilter();
+$page = $viewModel->getCurrentPage();
+$lastPage = $viewModel->getLastPage();
+$total = $viewModel->getTotal();
+$rows = $viewModel->getRows();
+$ipCounts = $viewModel->getActiveIpCountByUser();
+$mySession = $viewModel->getCurrentSessionId();
+$myUser = $viewModel->getCurrentUserId();
+$canEnd = $viewModel->canEnd();
+$formKey = $block->getFormKey();
+?>
+<div class="message message-notice">
+    <div>
+        <?= $escaper->escapeHtml(__(
+            'Admin Account Sharing is %1. Session lifetime is %2 minutes. A session counts as active when it was used within that time.',
+            $viewModel->isAccountSharingEnabled() ? __('on (one admin user can be signed in from several places)') : __('off (a new login ends the older sessions of the same user)'),
+            $viewModel->getLifetimeMinutes()
+        )) ?>
+        <a href="<?= $escaper->escapeUrl($viewModel->getConfigUrl()) ?>"><?= $escaper->escapeHtml(__('Change in Admin settings')) ?></a>
+    </div>
+</div>
+
+<div id="mcm-admin-sessions" data-mage-init='{"Mconnect_AdminSessionManager/js/confirm-form": {}}'>
+    <div class="admin__data-grid-header">
+        <form method="get" action="<?= $escaper->escapeUrl($viewModel->getIndexUrl()) ?>" style="display:inline-block;margin-bottom:10px">
+            <input type="hidden" name="state" value="<?= $escaper->escapeHtmlAttr($state) ?>"/>
+            <label for="mcm-sessions-username"><?= $escaper->escapeHtml(__('Username contains')) ?></label>
+            <input id="mcm-sessions-username" class="admin__control-text" type="text" name="username" value="<?= $escaper->escapeHtmlAttr($username) ?>" maxlength="40"/>
+            <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('Search')) ?></span></button>
+        </form>
+        <p>
+            <strong><?= $escaper->escapeHtml(__('Show:')) ?></strong>
+            <?php foreach (['active' => __('Active'), 'ended' => __('Ended or expired'), 'all' => __('All')] as $value => $label): ?>
+                <?php if ($state === $value): ?>
+                    <strong><?= $escaper->escapeHtml($label) ?></strong>
+                <?php else: ?>
+                    <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1, (string)$value)) ?>"><?= $escaper->escapeHtml($label) ?></a>
+                <?php endif; ?>
+                &nbsp;
+            <?php endforeach; ?>
+            &nbsp;|&nbsp; <?= $escaper->escapeHtml(__('%1 sessions', $total)) ?>
+        </p>
+        <?php if ($canEnd): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('endOthers')) ?>"
+                  data-mcm-confirm="<?= $escaper->escapeHtmlAttr(__('End every admin session except your own? All other admins are signed out on their next click.')) ?>">
+                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+                <input type="hidden" name="state" value="<?= $escaper->escapeHtmlAttr($state) ?>"/>
+                <input type="hidden" name="username" value="<?= $escaper->escapeHtmlAttr($username) ?>"/>
+                <button type="submit" class="action-primary"><span><?= $escaper->escapeHtml(__('End all sessions except mine')) ?></span></button>
+            </form>
+        <?php endif; ?>
+    </div>
+
+    <div class="admin__data-grid-wrap">
+        <table class="data-grid">
+            <thead>
+            <tr>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('ID')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Admin User')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('IP Address')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Signed In')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Last Activity')) ?></th>
+                <th class="data-grid-th"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                <?php if ($canEnd): ?>
+                    <th class="data-grid-th"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+                <?php endif; ?>
+            </tr>
+            </thead>
+            <tbody>
+            <?php if (!$rows): ?>
+                <tr class="data-grid-tr-no-data">
+                    <td class="empty-text" colspan="<?= $canEnd ? 7 : 6 ?>"><?= $escaper->escapeHtml(__('No sessions match this filter.')) ?></td>
+                </tr>
+            <?php else: ?>
+                <?php foreach ($rows as $row): ?>
+                    <?php
+                    $id = (int)$row['id'];
+                    $userId = (int)$row['user_id'];
+                    $isMine = $id === $mySession;
+                    $isActive = $viewModel->isActive($row);
+                    $name = trim((string)$row['firstname'] . ' ' . (string)$row['lastname']);
+                    ?>
+                    <tr>
+                        <td><?= $escaper->escapeHtml((string)$id) ?></td>
+                        <td>
+                            <strong><?= $escaper->escapeHtml((string)$row['username']) ?></strong>
+                            <?php if ($name !== ''): ?><br/><?= $escaper->escapeHtml($name) ?><?php endif; ?>
+                            <?php if ($row['is_active'] !== null && (int)$row['is_active'] === 0): ?>
+                                <br/><em><?= $escaper->escapeHtml(__('User is inactive')) ?></em>
+                            <?php endif; ?>
+                            <?php if ($isMine): ?>
+                                <br/><span class="grid-severity-notice"><span><?= $escaper->escapeHtml(__('This is you')) ?></span></span>
+                            <?php endif; ?>
+                        </td>
+                        <td>
+                            <?= $escaper->escapeHtml((string)$row['ip']) ?>
+                            <?php if ($isActive && ($ipCounts[$userId] ?? 0) > 1): ?>
+                                <br/><span class="grid-severity-major"><span><?= $escaper->escapeHtml(__('Several IPs')) ?></span></span>
+                            <?php endif; ?>
+                        </td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['created_at'])) ?></td>
+                        <td><?= $escaper->escapeHtml($viewModel->formatDate((string)$row['updated_at'])) ?></td>
+                        <td>
+                            <?php if ($isActive): ?>
+                                <span class="grid-severity-notice"><span><?= $escaper->escapeHtml(__('Active')) ?></span></span>
+                            <?php else: ?>
+                                <?= $escaper->escapeHtml(__($viewModel->getStatusLabel($row))) ?>
+                            <?php endif; ?>
+                        </td>
+                        <?php if ($canEnd): ?>
+                            <td>
+                                <?php if ($isActive && !$isMine): ?>
+                                    <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('end')) ?>" style="display:inline"
+                                          data-mcm-confirm="<?= $escaper->escapeHtmlAttr(__('End session %1 of %2 from %3?', $id, (string)$row['username'], (string)$row['ip'])) ?>">
+                                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+                                        <input type="hidden" name="id" value="<?= $escaper->escapeHtmlAttr((string)$id) ?>"/>
+                                        <input type="hidden" name="state" value="<?= $escaper->escapeHtmlAttr($state) ?>"/>
+                                        <input type="hidden" name="username" value="<?= $escaper->escapeHtmlAttr($username) ?>"/>
+                                        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('End')) ?></span></button>
+                                    </form>
+                                <?php endif; ?>
+                                <?php if ($isActive && $userId > 0 && ($userId !== $myUser || !$isMine)): ?>
+                                    <form method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl('endUser')) ?>" style="display:inline"
+                                          data-mcm-confirm="<?= $escaper->escapeHtmlAttr($userId === $myUser
+                                              ? __('End all your other sessions? This browser stays signed in.')
+                                              : __('End all sessions of %1?', (string)$row['username'])) ?>">
+                                        <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>"/>
+                                        <input type="hidden" name="user_id" value="<?= $escaper->escapeHtmlAttr((string)$userId) ?>"/>
+                                        <input type="hidden" name="state" value="<?= $escaper->escapeHtmlAttr($state) ?>"/>
+                                        <input type="hidden" name="username" value="<?= $escaper->escapeHtmlAttr($username) ?>"/>
+                                        <button type="submit" class="action-secondary"><span><?= $escaper->escapeHtml(__('End all for this user')) ?></span></button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            <?php endif; ?>
+            </tbody>
+        </table>
+    </div>
+
+    <?php if ($lastPage > 1): ?>
+        <div class="admin__data-grid-pager-wrap">
+            <?php if ($page > 1): ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl(1)) ?>"><?= $escaper->escapeHtml(__('First')) ?></a>
+                &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page - 1)) ?>"><?= $escaper->escapeHtml(__('Previous')) ?></a>
+            <?php endif; ?>
+            &nbsp;<?= $escaper->escapeHtml(__('Page %1 of %2', $page, $lastPage)) ?>&nbsp;
+            <?php if ($page < $lastPage): ?>
+                <a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($page + 1)) ?>"><?= $escaper->escapeHtml(__('Next')) ?></a>
+                &nbsp;<a href="<?= $escaper->escapeUrl($viewModel->getPageUrl($lastPage)) ?>"><?= $escaper->escapeHtml(__('Last')) ?></a>
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+</div>

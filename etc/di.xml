@@ -1,0 +1,52 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <virtualType name="Mconnect\AdminSessionManager\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/admin_session_manager.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Mconnect\AdminSessionManager\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">admin_session_manager</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Mconnect\AdminSessionManager\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Mconnect\AdminSessionManager\Model\SessionTerminator">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminSessionManager\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminSessionManager\Model\AlertSender">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminSessionManager\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminSessionManager\Observer\ConcurrentLoginCheck">
+        <arguments>
+            <argument name="logger" xsi:type="object">Mconnect\AdminSessionManager\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminSessionManager\Console\Command\ListCommand">
+        <arguments>
+            <argument name="sessionReader" xsi:type="object">Mconnect\AdminSessionManager\Model\SessionReader\Proxy</argument>
+            <argument name="config" xsi:type="object">Mconnect\AdminSessionManager\Model\Config\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Mconnect\AdminSessionManager\Console\Command\EndCommand">
+        <arguments>
+            <argument name="sessionReader" xsi:type="object">Mconnect\AdminSessionManager\Model\SessionReader\Proxy</argument>
+            <argument name="terminator" xsi:type="object">Mconnect\AdminSessionManager\Model\SessionTerminator\Proxy</argument>
+            <argument name="config" xsi:type="object">Mconnect\AdminSessionManager\Model\Config\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="mconnect_admin_sessions_list" xsi:type="object">Mconnect\AdminSessionManager\Console\Command\ListCommand</item>
+                <item name="mconnect_admin_sessions_end" xsi:type="object">Mconnect\AdminSessionManager\Console\Command\EndCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>

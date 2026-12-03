@@ -1,0 +1,23 @@
+{
+    "name": "mconnect/module-admin-session-manager",
+    "description": "See every signed in Magento 2 admin session with its IP address and end one session, all sessions of a user, or all sessions except yours, from the admin or the command line.",
+    "type": "magento2-module",
+    "license": "MIT",
+    "version": "1.0.0",
+    "keywords": ["magento", "magento2", "security", "admin", "session", "logout"],
+    "homepage": "https://www.mconnectmedia.com",
+    "require": {
+        "php": ">=7.4",
+        "magento/framework": "*",
+        "magento/module-backend": "*",
+        "magento/module-config": "*",
+        "magento/module-email": "*",
+        "magento/module-security": "*",
+        "magento/module-store": "*",
+        "magento/module-user": "*"
+    },
+    "autoload": {
+        "files": ["registration.php"],
+        "psr-4": {"Mconnect\\AdminSessionManager\\": ""}
+    }
+}

@@ -1,0 +1,21 @@
+<!--@subject {{trans "Admin %username signed in from a second IP address" username=$username}} @-->
+<!--@vars {
+"var username":"Admin Username",
+"var new_ip":"New IP Address",
+"var other_ips":"Other Active IP Addresses",
+"var time":"Time",
+"var next_step":"What Magento Does Next"
+} @-->
+
+<p>{{trans "An admin user signed in to your Magento store while the same user still had an active session from a different IP address."}}</p>
+
+<table cellpadding="4" cellspacing="0" border="0">
+    <tr><td><strong>{{trans "Username"}}</strong></td><td>{{var username|escape}}</td></tr>
+    <tr><td><strong>{{trans "New login from"}}</strong></td><td>{{var new_ip|escape}}</td></tr>
+    <tr><td><strong>{{trans "Still active from"}}</strong></td><td>{{var other_ips|escape}}</td></tr>
+    <tr><td><strong>{{trans "Time"}}</strong></td><td>{{var time|escape}}</td></tr>
+</table>
+
+<p>{{var next_step|escape}}</p>
+
+<p>{{trans "If one of these logins was not made by your team, change the password of this admin user and end its sessions under System > Permissions > Active Sessions."}}</p>

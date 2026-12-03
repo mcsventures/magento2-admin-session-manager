@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Mconnect_AdminSessionManager::sessions" title="Active Sessions" translate="title" module="Mconnect_AdminSessionManager" sortOrder="40" parent="Magento_User::system_acl" action="mconnect_adminsessions/session/index" resource="Mconnect_AdminSessionManager::sessions" dependsOnConfig="mconnect_admin_session_manager/general/enabled"/>
+    </menu>
+</config>
