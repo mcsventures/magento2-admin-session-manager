@@ -26,19 +26,25 @@ Magento already writes every admin session to the `admin_user_session` table (mo
 - Every ended session is written to `var/log/admin_session_manager.log` with the admin who ended it (or `cli`).
 
 <!-- mcm-screenshots:start -->
+## Video guide
+
+[![Admin Session Manager for Magento 2 video guide](docs/guide-poster.jpg)](docs/guide.mp4)
+
+Click the image to watch the video guide (MP4).
+
 ## Screenshots
 
-![Admin Session Manager for Magento 2: Active sessions](docs/active-sessions.png)
-*Active sessions*
+![Admin Session Manager for Magento 2: Every signed-in admin in one list](docs/active-sessions.png)
+*Every signed-in admin in one list* Each active session shows the admin user, IP address, sign-in time and last activity. Users signed in from more than one IP get a Several IPs badge, and your own session is marked.
 
-![Admin Session Manager for Magento 2: End session confirm](docs/end-session-confirm.png)
-*End session confirm*
+![Admin Session Manager for Magento 2: End one session after a confirm](docs/end-session-confirm.png)
+*End one session after a confirm* Clicking End asks first and names the session, the user and the IP, so you do not sign out the wrong person.
 
-![Admin Session Manager for Magento 2: Session history](docs/session-history.png)
-*Session history*
+![Admin Session Manager for Magento 2: Ended and expired sessions stay listed](docs/session-history.png)
+*Ended and expired sessions stay listed* The All view keeps past sessions with how they ended, for example Ended by an admin, so you can check later who was signed out and when.
 
-![Admin Session Manager for Magento 2: Settings](docs/settings.png)
-*Settings*
+![Admin Session Manager for Magento 2: Three switches](docs/settings.png)
+*Three switches* Turn the Active Sessions page and the command line tools on or off, and choose whether to get an email when one admin user signs in from a second IP address.
 
 ![Admin Session Manager for Magento 2, step by step](docs/flow.gif)
 
