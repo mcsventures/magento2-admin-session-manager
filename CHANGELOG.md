@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.1 - 2026-12-18
+- Fix: after you change Active Sessions Page > Enabled, the System > Permissions > Active Sessions menu item now shows or hides on the next page load. Before, Magento kept the cached admin menu until someone flushed the cache.
+
 ## 1.0.0 - 2026-12-22
 - First release.
 - Admin page System > Permissions > Active Sessions over Magento's own `admin_user_session` table: admin user, IP address, sign-in time, last activity and status, 50 rows per page, filters for active, ended or all sessions and for username.

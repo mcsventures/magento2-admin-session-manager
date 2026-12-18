@@ -3,4 +3,7 @@
     <event name="backend_auth_user_login_success">
         <observer name="mconnect_admin_session_manager_concurrent" instance="Mconnect\AdminSessionManager\Observer\ConcurrentLoginCheck"/>
     </event>
+    <event name="admin_system_config_changed_section_mconnect_admin_session_manager">
+        <observer name="mconnect_admin_session_manager_clean_menu" instance="Mconnect\AdminSessionManager\Observer\CleanMenuCache"/>
+    </event>
 </config>
