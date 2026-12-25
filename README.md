@@ -23,7 +23,7 @@ Magento already writes every admin session to the `admin_user_session` table (mo
   - `bin/magento mconnect:admin-sessions:list [--all]`
   - `bin/magento mconnect:admin-sessions:end --id=N | --user=USERNAME | --all`
 - Optional email, off by default: when an admin signs in while the same admin user still has an active session from a different IP address.
-- Every ended session is written to `var/log/admin_session_manager.log` with the admin who ended it (or `cli`).
+- Every action is written to `var/log/admin_session_manager.log` with the admin who did it (or `cli`). Ending several sessions at once writes one line with the number of sessions, not a line for each.
 
 <!-- mcm-screenshots:start -->
 ## Video guide
